@@ -1,0 +1,27 @@
+{
+  "name": "wheat-chain",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "compile": "hardhat compile",
+    "test": "hardhat test",
+    "demo": "hardhat run scripts/demo.js",
+    "start": "node start.js",
+    "deploy": "hardhat run scripts/deploy.js --network ganache",
+    "web": "node server.js",
+    "reset": "node scripts/reset.js"
+  },
+  "devDependencies": {
+    "@nomicfoundation/hardhat-toolbox": "^5.0.0",
+    "hardhat": "^2.22.0"
+  },
+  "dependencies": {
+    "@helia/unixfs": "^8.0.9",
+    "blockstore-fs": "^4.0.1",
+    "ethers": "^6.17.0",
+    "ganache": "^7.9.2",
+    "helia": "^7.1.16",
+    "multiformats": "^14.0.6",
+    "sql.js": "^1.17.0"
+  }
+}

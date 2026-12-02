@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>WheatChain – Blockchain Wheat Traceability</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="brand">
+    <div class="logo">🌾</div>
+    <div>
+      <h1>WheatChain</h1>
+      <p>Role-based blockchain traceability · Farm to flour</p>
+    </div>
+  </div>
+  <div class="top-right">
+    <div class="pill" id="status"><span class="dot"></span><span id="statusText">Connecting…</span></div>
+    <div class="me" id="meBox"></div>
+    <button class="btn light" id="btnConnect">🦊 Connect MetaMask</button>
+  </div>
+</header>
+
+<div id="banner" class="banner" hidden></div>
+
+<nav class="tabs" id="tabs">
+  <button data-tab="dashboard" class="active">📊 Dashboard</button>
+  <button data-tab="users" id="tabUsers" hidden>👥 Users (Admin)</button>
+  <button data-tab="work">🧰 My Work</button>
+  <button data-tab="trace">🔍 Trace &amp; QR</button>
+  <button data-tab="storage">🗄️ Storage &amp; Analytics</button>
+  <button data-tab="audit">📜 Audit Log</button>
+</nav>
+
+<main>
+  <!-- DASHBOARD -->
+  <section id="tab-dashboard" class="tab active">
+    <div class="row-between">
+      <p class="hint" id="roleHint"></p>
+      <button class="btn ghost" id="btnRefresh">↻ Refresh</button>
+    </div>
+    <div class="cards" id="stats"></div>
+    <div class="panel"><h2>Supply-chain pipeline</h2><div id="pipeline" class="pipeline"></div></div>
+    <div class="panel">
+      <h2>All batches</h2>
+      <div class="table-wrap"><table id="batchTable">
+        <thead><tr><th>ID</th><th>Type</th><th>Origin farmer</th><th>Weight (kg)</th><th>Moisture</th><th>Grade</th><th>Status</th><th>Held by</th></tr></thead>
+        <tbody></tbody></table></div>
+    </div>
+    <div class="panel"><h2>Integrity checks (computed from on-chain data)</h2><ul id="checks" class="checks"></ul></div>
+  </section>
+
+  <!-- USERS (admin) -->
+  <section id="tab-users" class="tab">
+    <div class="panel">
+      <h2>Register a new user <span class="role-tag">Admin only</span></h2>
+      <p class="hint">Every person or device gets a wallet address and exactly one role. The smart contract checks this role on every action.</p>
+      <div class="form-grid">
+        <label>Wallet address
+          <input id="uAddr" placeholder="0x…">
+        </label>
+        <label>…or pick an unused Ganache account
+          <select id="uPick"></select>
+        </label>
+        <label>Full name <input id="uName" placeholder="e.g. Mahesh Kale"></label>
+        <label>Organisation <input id="uOrg" placeholder="e.g. Kale Farms"></label>
+        <label>Location <input id="uLoc" placeholder="e.g. Nashik, Maharashtra"></label>
+        <label>Role <select id="uRole"></select></label>
+      </div>
+      <button class="btn primary" id="btnAddUser">Register user on blockchain</button>
+    </div>
+    <div class="panel">
+      <h2>Registered users</h2>
+      <div class="table-wrap"><table id="userTable">
+        <thead><tr><th>Name</th><th>Role</th><th>Organisation</th><th>Location</th><th>Wallet</th><th>Status</th><th></th></tr></thead>
+        <tbody></tbody></table></div>
+    </div>
+    <div class="panel">
+      <h2>What each role may do</h2>
+      <div class="table-wrap"><table id="permTable"></table></div>
+    </div>
+  </section>
+
+  <!-- MY WORK -->
+  <section id="tab-work" class="tab">
+    <div id="work"></div>
+  </section>
+
+  <!-- TRACE -->
+  <section id="tab-trace" class="tab">
+    <div class="panel">
+      <h2>Provenance lookup <span class="role-tag">Anyone, no wallet needed</span></h2>
+      <div class="btn-row">
+        <input type="number" id="traceId" min="1" placeholder="Batch ID" style="width:140px">
+        <button class="btn primary" id="btnTrace">Trace</button>
+        <select id="traceQuick" style="max-width:280px"></select>
+      </div>
+    </div>
+    <div id="traceResult"></div>
+  </section>
+
+  <!-- STORAGE & ANALYTICS -->
+  <section id="tab-storage" class="tab">
+    <div class="panel">
+      <div class="row-between"><h2>Where is the data stored?</h2><button class="btn ghost" id="btnStorageRefresh">↻ Refresh</button></div>
+      <p class="hint">Three layers, each used for what it is best at. The blockchain is the single source of truth; the SQL database is a fast searchable copy built from blockchain events; IPFS holds the actual files.</p>
+      <div id="storageLayers" class="layers"></div>
+    </div>
+    <div class="two-col">
+      <div class="panel"><h2>Quality distribution <span class="role-tag">from SQL</span></h2><div id="anGrade"></div><div id="anYield" class="preview good" style="margin-top:12px"></div></div>
+      <div class="panel"><h2>Average time to reach each stage <span class="role-tag">from SQL</span></h2><div id="anStage"></div></div>
+    </div>
+    <div class="panel"><h2>Farmer performance <span class="role-tag">from SQL</span></h2><div id="anFarmer"></div></div>
+    <div class="panel"><h2>Origin quality <span class="role-tag">from SQL</span></h2><div id="anOrigin"></div></div>
+    <div class="panel">
+      <h2>SQL console <span class="role-tag">read-only</span></h2>
+      <p class="hint">Run your own SELECT query on the database. Tables: users, batches, parents, movements, documents, sensor_readings (filled next semester by the IoT gateway).</p>
+      <select id="sqlExamples"></select>
+      <textarea id="sqlText" rows="3" spellcheck="false"></textarea>
+      <button class="btn primary" id="btnSql">Run query</button>
+      <div id="sqlOut" style="margin-top:12px"></div>
+    </div>
+  </section>
+
+  <!-- AUDIT -->
+  <section id="tab-audit" class="tab">
+    <div class="panel">
+      <div class="row-between">
+        <h2>Blockchain event log</h2>
+        <button class="btn ghost" id="btnCsv">⬇ Download CSV</button>
+      </div>
+      <p class="hint">Every action is stored as an event on the chain: permanent, time-stamped and signed by the wallet that did it.</p>
+      <div class="table-wrap"><table id="auditTable">
+        <thead><tr><th>Block</th><th>Time</th><th>Event</th><th>Details</th><th>Tx hash</th></tr></thead>
+        <tbody></tbody></table></div>
+    </div>
+  </section>
+</main>
+
+<footer>M.Tech Project · DIAT Pune · Blockchain and Sensor-Driven Traceability for Wheat Supply Chain · Semester 1: smart contract + web layer on Ganache/MetaMask (IoT sensors simulated)</footer>
+<div id="toasts"></div>
+
+<script src="config.js"></script>
+<script src="lib/ethers.umd.min.js"></script>
+<script src="lib/qrcode.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
